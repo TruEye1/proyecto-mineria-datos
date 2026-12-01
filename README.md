@@ -1,6 +1,6 @@
-# Plataforma Web de Minería de Datos
+# Pyrange — Plataforma Web de Minería de Datos
 
-Aplicación interactiva para explorar datos y aplicar técnicas de minería de datos en un flujo guiado inspirado en Orange Data Mining.
+Pyrange es una aplicación interactiva para explorar datos y aplicar técnicas de minería de datos en un flujo guiado inspirado en Orange Data Mining. Su interfaz multipágina está construida con Streamlit e incorpora una identidad visual compartida mediante el logo de la aplicación.
 
 Está organizada en dos capas:
 
@@ -46,11 +46,11 @@ Está organizada en dos capas:
 - Resumen consolidado del dataset y los resultados registrados.
 - Historial y comparación gráfica de modelos y ejecuciones de asociación.
 - Conclusiones automáticas generadas a partir de datos, limpieza, modelos y reglas.
-- Vista previa y descarga del informe ejecutivo autocontenido en `.html`.
+- Vista previa y descarga de un informe ejecutivo autocontenido en `.html`, con resumen de datos, limpieza, modelos, reglas y conclusiones.
 - Vista previa y descarga de un reporte de sesión en `.txt`.
 - Descarga de las reglas activas en formato `.csv`.
 
-Los datos y resultados se conservan únicamente en el estado de la sesión de Streamlit; al reiniciar la aplicación se pierde el estado actual.
+Los datos y resultados se conservan únicamente en el estado de la sesión de Streamlit; al finalizar o reiniciar la sesión se pierde el estado actual.
 
 ## Tecnologías
 
@@ -63,10 +63,10 @@ Los datos y resultados se conservan únicamente en el estado de la sesión de St
 
 ## Requisitos
 
-- Python 3.9 o superior
+- Python 3.10 o superior
 - Entorno virtual recomendado
 
-Las dependencias principales se encuentran en `requirements.txt`.
+Las dependencias se encuentran en `requirements.txt`: pandas, NumPy, scikit-learn, mlxtend, Streamlit, Plotly, Matplotlib y Pillow.
 
 ## Instalación y ejecución local
 
@@ -99,7 +99,7 @@ Streamlit mostrará una URL local, normalmente `http://localhost:8501`.
 2. Ejecuta la limpieza automática.
 3. Continúa con **Árbol de Decisión** para entrenar y comparar clasificadores.
 4. Usa **Reglas de Asociación** para explorar patrones frecuentes.
-5. Consulta **Dashboard e Informes** para revisar y exportar los resultados.
+5. Consulta **Dashboard e Informes** para revisar conclusiones y descargar informes en HTML o texto, y reglas en CSV.
 
 Se incluye un dataset de ejemplo en `tests/dataset_prueba.csv`.
 
@@ -123,6 +123,9 @@ python tests/test_pipeline.py
 │   └── generador_informe.py
 ├── web/
 │   ├── app.py
+│   ├── ui_helpers.py
+│   ├── assets/
+│   │   └── logo_pyrange.png
 │   └── pages/
 │       ├── 1_Carga_y_Limpieza.py
 │       ├── 2_Arbol_de_Decision.py
