@@ -2,7 +2,7 @@
 Módulo: 2_Arbol_de_Decision.py
 Capa: Presentación (web/pages/)
 Descripción: Interfaz interactiva para el entrenamiento, ajuste de hiperparámetros,
-evaluación y gestión de modelos de Árboles de Decisión (RF3).
+evaluación y gestión de modelos de Árboles de Decisión (RF3) en Pyrange.
 """
 
 import sys
@@ -26,6 +26,7 @@ from analisis.arbol_decision import (
     generar_figura_arbol,
     exportar_arbol_a_reglas_texto
 )
+from web.ui_helpers import cargar_logo, renderizar_marca_sidebar, renderizar_encabezado
 
 
 def inicializar_estado():
@@ -45,11 +46,10 @@ def eliminar_modelo_por_id(modelos: List[Dict[str, Any]], id_modelo: int) -> Lis
 
 def render_matriz_confusion(matriz: np.ndarray, class_names: list):
     """Renderiza la matriz de confusión interactiva de forma segura y robusta."""
-    
     # Ajusta las etiquetas a la cantidad de clases representadas en la matriz.
     n_clases_reales = matriz.shape[0]
     nombres_ejes = class_names[:n_clases_reales] if len(class_names) >= n_clases_reales else [f"C{i}" for i in range(n_clases_reales)]
-    
+
     # Construye el gráfico con las clases reales y predichas en sus respectivos ejes.
     x_labels = [f"Pred: {c}" for c in nombres_ejes]
     y_labels = [f"Real: {c}" for c in nombres_ejes]
@@ -135,19 +135,21 @@ def render_comparacion_modelos(df_modelos: pd.DataFrame):
 
 def main():
     # Configura la página y prepara las claves que conservarán los datos entre interacciones.
+    logo = cargar_logo()
     st.set_page_config(
-        page_title="Árbol de Decisión | Minería de Datos",
-        page_icon="🌳",
+        page_title="Árbol de Decisión | Pyrange",
+        page_icon=logo if logo is not None else "🌳",
         layout="wide"
     )
     inicializar_estado()
-
-    st.title("Módulo 3: Árbol de Decisión (RF3)")
-    st.markdown(
-        """
-        Este módulo implementa algoritmos supervisados de **Árboles de Decisión** (Scikit-learn), 
-        permitiendo entrenar clasificadores interpretables, calibrar hiperparámetros y comparar modelos guardados.
-        """
+    renderizar_marca_sidebar(logo=logo)
+    renderizar_encabezado(
+        titulo="Módulo 3: Árbol de Decisión (RF3)",
+        descripcion=(
+            "Este módulo implementa algoritmos supervisados de **Árboles de Decisión** (Scikit-learn), "
+            "permitiendo entrenar clasificadores interpretables, calibrar hiperparámetros y comparar modelos guardados."
+        ),
+        logo=logo,
     )
 
     # Impide entrenar hasta que exista un conjunto de datos ya limpiado.
@@ -181,7 +183,7 @@ def main():
 
     with col_features:
         posibles_features = [c for c in columnas_disponibles if c != target_col]
-        
+
         seleccionar_todas = st.checkbox("Seleccionar todas las predictoras disponibles", value=True)
         default_features = posibles_features if seleccionar_todas else posibles_features[:3]
 
@@ -248,7 +250,7 @@ def main():
     if btn_entrenar:
         # Evita mostrar resultados anteriores mientras se genera el nuevo modelo.
         st.session_state["arbol_actual"] = None
-        
+
         with st.spinner("Preparando datos y ajustando árbol de decisión..."):
             try:
                 datos_preparados = preparar_datos(
@@ -371,12 +373,12 @@ def main():
             st.markdown(
                 "Guarda este modelo entrenado para compararlo contra otras configuraciones o utilizarlo en el informe ejecutivo."
             )
-            
+
             c_nom, c_btn = st.columns([2, 1])
             with c_nom:
                 nombre_defecto = f"Árbol ({hp['criterio'].title()}) - Prof {hp['max_depth'] or 'Inf'} [{resultado['timestamp']}]"
                 nombre_modelo = st.text_input("Nombre identificador del modelo:", value=nombre_defecto)
-            
+
             with c_btn:
                 st.write("")
                 st.write("")
@@ -408,7 +410,7 @@ def main():
 
     if st.session_state["modelos_arbol"]:
         df_modelos = pd.DataFrame(st.session_state["modelos_arbol"])
-        
+
         df_mostrar = df_modelos.copy()
         for col_met in ["exactitud", "precision", "recall", "f1_score"]:
             df_mostrar[col_met] = df_mostrar[col_met].apply(lambda x: f"{x * 100:.2f}%")

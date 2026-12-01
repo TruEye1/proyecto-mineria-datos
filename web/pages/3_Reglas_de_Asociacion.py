@@ -2,7 +2,7 @@
 Módulo: Reglas_de_Asociacion.py
 Capa: Presentación (web/pages/)
 Descripción: Interfaz interactiva para el descubrimiento de itemsets frecuentes
-y reglas de asociación mediante Apriori y FP-Growth (RF4).
+y reglas de asociación mediante Apriori y FP-Growth (RF4) en Pyrange.
 """
 
 import sys
@@ -23,6 +23,7 @@ from analisis.asociacion import (
     preparar_transacciones,
     generar_reglas_asociacion
 )
+from web.ui_helpers import cargar_logo, renderizar_marca_sidebar, renderizar_encabezado
 
 
 def inicializar_estado():
@@ -95,31 +96,33 @@ def render_top_itemsets(df_itemsets: pd.DataFrame, top_n: int = 10):
 
 def main():
     # Configura la página y restaura el estado guardado durante esta sesión.
+    logo = cargar_logo()
     st.set_page_config(
-        page_title="Reglas de Asociación | Minería de Datos",
-        page_icon="🔗",
+        page_title="Reglas de Asociación | Pyrange",
+        page_icon=logo if logo is not None else "🔗",
         layout="wide"
     )
     inicializar_estado()
-
-    st.title(" Módulo 4: Reglas de Asociación (RF4)")
-    st.markdown(
-        """
-        Este módulo descubre patrones frecuentes del tipo **Si ocurre A ➔ entonces ocurre B**
-        utilizando los algoritmos **Apriori** y **FP-Growth** (`mlxtend`).
-        """
+    renderizar_marca_sidebar(logo=logo)
+    renderizar_encabezado(
+        titulo="Módulo 4: Reglas de Asociación (RF4)",
+        descripcion=(
+            "Este módulo descubre patrones frecuentes del tipo **Si ocurre A ➔ entonces ocurre B** "
+            "utilizando los algoritmos **Apriori** y **FP-Growth** (`mlxtend`)."
+        ),
+        logo=logo,
     )
 
     # 1. Requiere un dataset limpio antes de configurar o ejecutar el análisis.
     if st.session_state["df_limpio"] is None:
-        st.warning(" **Prerrequisito no cumplido:** Debes cargar y limpiar un dataset primero.")
-        st.info(" Ve al módulo **1. Carga y Limpieza** en el menú lateral para subir y limpiar tu archivo.")
+        st.warning("**Prerrequisito no cumplido:** Debes cargar y limpiar un dataset primero.")
+        st.info("Ve al módulo **1. Carga y Limpieza** en el menú lateral para subir y limpiar tu archivo.")
         if st.session_state.get("df_original") is not None:
-            st.info(" Ya subiste un archivo, pero aún no presionas **Ejecutar Limpieza Automática**.")
+            st.info("Ya subiste un archivo, pero aún no presionas **Ejecutar Limpieza Automática**.")
         return
 
     df = st.session_state["df_limpio"]
-    st.success(f" **Dataset activo:** {df.shape[0]} filas × {df.shape[1]} columnas disponibles.")
+    st.success(f"**Dataset activo:** {df.shape[0]} filas × {df.shape[1]} columnas disponibles.")
 
     st.divider()
 
@@ -131,7 +134,7 @@ def main():
     col_sel, col_opt = st.columns([2, 1])
     with col_sel:
         columnas_sel = st.multiselect(
-            " Columnas a incluir en el análisis:",
+            "Columnas a incluir en el análisis:",
             options=columnas_disponibles,
             default=default_cols,
             help="Se recomienda excluir identificadores únicos como id_cliente."
@@ -236,7 +239,7 @@ def main():
                 st.success("¡Análisis de asociación completado con éxito!")
 
             except Exception as e:
-                st.error(f" Error durante el análisis: {str(e)}")
+                st.error(f"Error durante el análisis: {str(e)}")
 
     # 5. Presenta resumen, tablas y gráficos cuando existe un análisis reciente.
     if st.session_state["reglas_actual"] is not None:
@@ -255,10 +258,10 @@ def main():
         st.divider()
 
         tab_reglas, tab_itemsets, tab_grafico, tab_guardar = st.tabs([
-            " Reglas Encontradas",
-            " Itemsets Frecuentes",
-            " Soporte vs. Confianza",
-            " Guardar Ejecución"
+            "Reglas Encontradas",
+            "Itemsets Frecuentes",
+            "Soporte vs. Confianza",
+            "Guardar Ejecución"
         ])
 
         # Cada pestaña permite inspeccionar reglas, itemsets, relaciones o guardar la ejecución.

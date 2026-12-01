@@ -2,7 +2,7 @@
 Módulo: 4_Dashboard_e_Informes.py
 Capa: Presentación (web/pages/)
 Descripción: Vista consolidada de resultados de la sesión, conclusiones automáticas
-y exportación de informes en HTML, texto plano y CSV (RF5/RF6).
+y exportación de informes en HTML, texto plano y CSV (RF5/RF6) en Pyrange.
 """
 
 import sys
@@ -25,6 +25,7 @@ from analisis.generador_informe import (
     generar_informe_texto,
     obtener_reglas_exportables,
 )
+from web.ui_helpers import cargar_logo, renderizar_marca_sidebar, renderizar_encabezado
 
 
 def inicializar_estado() -> None:
@@ -46,17 +47,21 @@ def inicializar_estado() -> None:
 
 def main():
     """Renderiza el resumen de sesión, gráficos comparativos, conclusiones y descargas."""
+    logo = cargar_logo()
     st.set_page_config(
-        page_title="Dashboard e Informes | Minería de Datos",
-        page_icon="📊",
+        page_title="Dashboard e Informes | Pyrange",
+        page_icon=logo if logo is not None else "📊",
         layout="wide",
     )
     inicializar_estado()
-
-    st.title("Dashboard e Informes de Sesión")
-    st.markdown(
-        "Resumen consolidado del dataset activo, modelos entrenados y reglas de asociación "
-        "registradas durante la sesión actual."
+    renderizar_marca_sidebar(logo=logo)
+    renderizar_encabezado(
+        titulo="Dashboard e Informes de Sesión",
+        descripcion=(
+            "Resumen consolidado del dataset activo, modelos entrenados y reglas de asociación "
+            "registradas durante la sesión actual en **Pyrange**."
+        ),
+        logo=logo,
     )
 
     resumen = construir_resumen_sesion(st.session_state)
